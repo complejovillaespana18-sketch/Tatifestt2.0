@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Tatifestt · Tu álbum privado</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Text', sans-serif;
+      background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%);
+      min-height: 100vh;
+    }
+
+    .butterfly-bg {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.2;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(5deg); }
+    }
+
+    .main-interface {
+      min-height: 100vh;
+      padding: 16px 16px 100px 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      color: #2c7da0;
+    }
+
+    .header p {
+      font-size: 0.7rem;
+      color: #5faec2;
+    }
+
+    /* Contenedor de la cámara - MÁS GRANDE */
+    .camera-container {
+      background: #000;
+      border-radius: 32px;
+      overflow: hidden;
+      margin: 10px 0;
+      position: relative;
+      aspect-ratio: 3 / 4;
+      width: 100%;
+    }
+
+    #video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-overlay {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px;
+    }
+
+    .shutter-btn {
+      background: white;
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      border: 4px solid #5faec2;
+      cursor: pointer;
+      transition: transform 0.1s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .shutter-btn:active {
+      transform: scale(0.92);
+      background: #e0f2fe;
+    }
+
+    .cam-control-btn {
+      background: rgba(255,255,255,0.9);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-cerrar-cam {
+      background: rgba(0,0,0,0.6);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 10;
+    }
+
+    .btn-abrir-cam {
+      background: linear-gradient(135deg, #7fc1d4, #5faec2);
+      border: none;
+      width: 100%;
+      padding: 18px;
+      border-radius: 60px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 10px 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #5faec2;
+    }
+
+    .stat-label {
+      font-size: 0.55rem;
+      color: #7aafbe;
+    }
+
+    .mi-galería {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(15px);
+      border-radius: 28px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .mi-galería h3 {
+      color: #2c7da0;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid-fotos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .foto-item {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e0f2fe;
+      cursor: pointer;
+    }
+
+    .foto-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .empty-galeria {
+      color: #7aafbe;
+      text-align: center;
+      padding: 16px;
+      font-size: 0.7rem;
+    }
+
+    .notas-section {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(15px);
+      border-radius: 28px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .notas-section h3 {
+      color: #2c7da0;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #cae3ec;
+      border-radius: 24px;
+      font-size: 0.8rem;
+      background: white;
+      margin-bottom: 8px;
+    }
+
+    .foto-preview {
+      width: 100%;
+      height: 80px;
+      background: #e0f2fe;
+      border-radius: 20px;
+      margin: 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px dashed #7fc1d4;
+    }
+
+    .btn-foto, .btn-enviar {
+      width: 100%;
+      padding: 8px;
+      border-radius: 40px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 5px;
+      font-size: 0.8rem;
+    }
+
+    .btn-foto { background: #cae3ec; color: #2c7da0; }
+    .btn-enviar { background: linear-gradient(135deg, #7fc1d4, #5faec2); color: white; }
+
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(95, 174, 194, 0.95);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      z-index: 3000;
+      animation: fadeOut 2s forwards;
+    }
+
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    .uploading-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 20px;
+      padding: 2px 5px;
+      font-size: 0.5rem;
+      color: white;
+    }
+
+    .top-controls {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .flash-btn {
+      background: rgba(0,0,0,0.6);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div id="butterfliesBg"></div>
+
+  <div class="main-interface">
+    <div class="header">
+      <h1>✨ tatifestt ✨</h1>
+      <p>tus fotos se guardan solas · dispara sin parar</p>
+    </div>
+
+    <!-- Área de la cámara (oculta al inicio) -->
+    <div id="cameraArea" style="display: none;">
+      <div class="camera-container">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="top-controls">
+          <button id="flashBtn" class="flash-btn"><i class="fas fa-bolt"></i></button>
+          <button id="closeCameraBtn" class="btn-cerrar-cam"><i class="fas fa-times"></i> cerrar</button>
+        </div>
+        <div class="camera-overlay">
+          <button id="switchCameraBtn" class="cam-control-btn"><i class="fas fa-sync-alt"></i></button>
+          <button id="captureBtn" class="shutter-btn"></button>
+        </div>
+      </div>
+    </div>
+
+    <button id="openCameraBtn" class="btn-abrir-cam">
+      <i class="fas fa-camera"></i> 📸 Abrir cámara
+    </button>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-number" id="misFotosCount">0</div><div class="stat-label">mis fotos</div></div>
+      <div class="stat-card"><div class="stat-number" id="estadoConexion">🔄</div><div class="stat-label">estado</div></div>
+    </div>
+
+    <div class="mi-galería">
+      <h3><i class="fas fa-images"></i> Mis recuerdos</h3>
+      <div id="misFotosGrid" class="grid-fotos">
+        <div class="empty-galeria">✨ aún no tienes fotos ✨<br>abre la cámara y empieza</div>
+      </div>
+    </div>
+
+    <div class="notas-section">
+      <h3><i class="fas fa-heart"></i> Deja una nota con foto</h3>
+      <div class="form-group"><input type="text" id="noteName" placeholder="Tu nombre" autocomplete="off"></div>
+      <div class="form-group"><textarea id="noteMessage" rows="2" placeholder="Escribe tu mensaje..."></textarea></div>
+      <div class="foto-preview" id="notePhotoPreview">
+        <span><i class="fas fa-camera"></i> toma una foto para nota</span>
+      </div>
+      <button id="takePhotoNoteBtn" class="btn-foto"><i class="fas fa-camera"></i> Foto para nota</button>
+      <button id="submitNoteBtn" class="btn-enviar"><i class="fas fa-paper-plane"></i> Guardar nota</button>
+    </div>
+  </div>
+
+  <script>
+    // Configuración
+    const CLOUDINARY_CLOUD_NAME = "dfju7prsf";
+    const CLOUDINARY_UPLOAD_PRESET = "foton_preset";
+    const JSONBIN_BIN_ID = "69c32fd6aa77b81da917906c";
+    
+    let miId = localStorage.getItem('tatifestt_id');
+    if (!miId) {
+      miId = 'dev_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+      localStorage.setItem('tatifestt_id', miId);
+    }
+    
+    let stream = null;
+    let currentFacing = 'environment';
+    let flashEnabled = false;
+    let videoTrack = null;
+    let pendingNotePhotoFile = null;
+    let misFotos = [];
+    
+    const video = document.getElementById('video');
+    const cameraArea = document.getElementById('cameraArea');
+    const openCameraBtn = document.getElementById('openCameraBtn');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const switchCameraBtn = document.getElementById('switchCameraBtn');
+    const flashBtn = document.getElementById('flashBtn');
+    
+    function showToast(msg, isError = false) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = msg;
+      if (isError) toast.style.background = 'rgba(200,100,100,0.95)';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2000);
+    }
+    
+    // Control de linterna
+    async function toggleFlash() {
+      if (!videoTrack) return;
+      
+      try {
+        const capabilities = videoTrack.getCapabilities();
+        if (!capabilities.torch) {
+          showToast("📱 este dispositivo no tiene linterna", true);
+          return;
+        }
+        
+        flashEnabled = !flashEnabled;
+        await videoTrack.applyConstraints({
+          advanced: [{ torch: flashEnabled }]
+        });
+        
+        flashBtn.style.background = flashEnabled ? '#ffcc00' : 'rgba(0,0,0,0.6)';
+        flashBtn.style.color = flashEnabled ? '#000' : '#fff';
+        showToast(flashEnabled ? "🔦 linterna encendida" : "💡 linterna apagada");
+        
+      } catch (err) {
+        console.error('Error con linterna:', err);
+        showToast("⚠️ no se pudo activar la linterna", true);
+      }
+    }
+    
+    async function iniciarCamara() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      
+      const constraints = {
+        video: { facingMode: { exact: currentFacing } }
+      };
+      
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = stream;
+        await video.play();
+        
+        // Obtener el track de video para la linterna
+        videoTrack = stream.getVideoTracks()[0];
+        flashEnabled = false;
+        flashBtn.style.background = 'rgba(0,0,0,0.6)';
+        flashBtn.style.color = '#fff';
+        
+      } catch (err) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          video.srcObject = stream;
+          await video.play();
+          videoTrack = stream.getVideoTracks()[0];
+        } catch (e) {
+          showToast("No se pudo acceder a la cámara", true);
+        }
+      }
+    }
+    
+    async function capturarFoto() {
+      if (!video.srcObject || !video.videoWidth) {
+        showToast("Espera a que la cámara esté lista", true);
+        return;
+      }
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], `foto_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        const tempUrl = URL.createObjectURL(blob);
+        agregarFotoTemporal(tempUrl);
+        await procesarFoto(file, '', '', 'photo');
+        await cargarMisFotos();
+      }, 'image/jpeg', 0.9);
+    }
+    
+    function agregarFotoTemporal(url) {
+      const grid = document.getElementById('misFotosGrid');
+      if (grid.querySelector('.empty-galeria')) {
+        grid.innerHTML = '';
+      }
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'foto-item';
+      tempDiv.style.position = 'relative';
+      tempDiv.style.opacity = '0.7';
+      tempDiv.innerHTML = `<img src="${url}" style="filter: blur(1px);"><div class="uploading-badge">⏳</div>`;
+      grid.insertBefore(tempDiv, grid.firstChild);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+    
+    async function subirACloudinary(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      if (!response.ok) throw new Error('Error Cloudinary');
+      const data = await response.json();
+      return data.secure_url;
+    }
+    
+    async function guardarMiFoto(imagenUrl, nombre, mensaje, tipo = 'photo') {
+      const recuerdo = {
+        id: Date.now(),
+        dispositivoId: miId,
+        tipo: tipo,
+        imagenUrl: imagenUrl,
+        nombre: nombre || '',
+        mensaje: mensaje || '',
+        timestamp: Date.now(),
+        fechaLegible: new Date().toLocaleString()
+      };
+      
+      const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`);
+      const data = await response.json();
+      let todos = data.record.recuerdos || [];
+      todos.unshift(recuerdo);
+      
+      await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recuerdos: todos })
+      });
+    }
+    
+    async function procesarFoto(file, nombre, mensaje, tipo = 'photo') {
+      try {
+        document.getElementById('estadoConexion').innerHTML = '⏳';
+        const imagenUrl = await subirACloudinary(file);
+        await guardarMiFoto(imagenUrl, nombre, mensaje, tipo);
+        document.getElementById('estadoConexion').innerHTML = '✓';
+        setTimeout(() => {
+          document.getElementById('estadoConexion').innerHTML = '🔄';
+        }, 1500);
+      } catch (error) {
+        document.getElementById('estadoConexion').innerHTML = '❌';
+        showToast('Error al subir', true);
+      }
+    }
+    
+    async function cargarMisFotos() {
+      try {
+        const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`);
+        const data = await response.json();
+        const todos = data.record.recuerdos || [];
+        
+        misFotos = todos.filter(r => r.dispositivoId === miId && r.imagenUrl && r.imagenUrl !== 'undefined');
+        misFotos.sort((a, b) => b.timestamp - a.timestamp);
+        
+        document.getElementById('misFotosCount').textContent = misFotos.length;
+        
+        const grid = document.getElementById('misFotosGrid');
+        if (misFotos.length === 0) {
+          grid.innerHTML = '<div class="empty-galeria">✨ aún no tienes fotos ✨<br>abre la cámara y empieza</div>';
+          return;
+        }
+        
+        let html = '';
+        for (const foto of misFotos) {
+          html += `
+            <div class="foto-item" onclick="verFoto('${foto.imagenUrl}', '${escapeHtml(foto.nombre || '')}', '${escapeHtml(foto.mensaje || '')}', '${foto.tipo}')">
+              <img src="${foto.imagenUrl}" loading="lazy">
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    }
+    
+    window.verFoto = function(url, nombre, mensaje, tipo) {
+      const modal = document.createElement('div');
+      modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:3000;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-direction:column;';
+      const img = document.createElement('img');
+      img.src = url;
+      img.style.maxWidth = '90%';
+      img.style.maxHeight = '70%';
+      img.style.borderRadius = '20px';
+      modal.appendChild(img);
+      
+      if (tipo === 'note' && (nombre || mensaje)) {
+        const caption = document.createElement('div');
+        caption.style.cssText = 'position:absolute;bottom:30px;left:20px;right:20px;background:rgba(0,0,0,0.7);color:white;padding:12px;border-radius:30px;text-align:center;font-size:0.8rem;';
+        caption.innerHTML = `<strong>${escapeHtml(nombre) || 'Anónimo'}</strong><br>💌 ${escapeHtml(mensaje) || ''}`;
+        modal.appendChild(caption);
+      }
+      
+      const btnDownload = document.createElement('button');
+      btnDownload.innerHTML = '<i class="fas fa-download"></i> descargar';
+      btnDownload.style.cssText = 'position:absolute;bottom:30px;right:30px;background:#5faec2;border:none;padding:10px 20px;border-radius:40px;color:white;cursor:pointer;';
+      btnDownload.onclick = (e) => {
+        e.stopPropagation();
+        window.open(url, '_blank');
+      };
+      modal.appendChild(btnDownload);
+      modal.addEventListener('click', () => modal.remove());
+      document.body.appendChild(modal);
+    };
+    
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+    
+    openCameraBtn.addEventListener('click', async () => {
+      cameraArea.style.display = 'block';
+      openCameraBtn.style.display = 'none';
+      await iniciarCamara();
+    });
+    
+    closeCameraBtn.addEventListener('click', () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      cameraArea.style.display = 'none';
+      openCameraBtn.style.display = 'block';
+    });
+    
+    captureBtn.addEventListener('click', () => capturarFoto());
+    switchCameraBtn.addEventListener('click', async () => {
+      currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+      await iniciarCamara();
+    });
+    flashBtn.addEventListener('click', toggleFlash);
+    
+    document.getElementById('takePhotoNoteBtn').addEventListener('click', () => {
+      if (!stream || !video.srcObject) {
+        showToast("Primero abre la cámara", true);
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        pendingNotePhotoFile = new File([blob], `nota_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        const previewUrl = URL.createObjectURL(blob);
+        document.getElementById('notePhotoPreview').innerHTML = `<img src="${previewUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+        showToast("📸 foto lista para nota");
+      }, 'image/jpeg', 0.9);
+    });
+    
+    document.getElementById('submitNoteBtn').addEventListener('click', async () => {
+      const nombre = document.getElementById('noteName').value.trim();
+      const mensaje = document.getElementById('noteMessage').value.trim();
+      if (!nombre) { showToast("escribe tu nombre", true); return; }
+      if (!mensaje) { showToast("escribe un mensaje", true); return; }
+      if (!pendingNotePhotoFile) { showToast("toma una foto para la nota", true); return; }
+      await procesarFoto(pendingNotePhotoFile, nombre, mensaje, 'note');
+      await cargarMisFotos();
+      document.getElementById('noteName').value = '';
+      document.getElementById('noteMessage').value = '';
+      pendingNotePhotoFile = null;
+      document.getElementById('notePhotoPreview').innerHTML = '<span><i class="fas fa-camera"></i> toma una foto para nota</span>';
+      showToast("✨ nota guardada ✨");
+    });
+    
+    cargarMisFotos();
+    
+    (function createButterflies() {
+      const container = document.getElementById('butterfliesBg');
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement('div');
+        b.className = 'butterfly-bg';
+        b.innerHTML = '🦋';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.top = Math.random() * 100 + '%';
+        b.style.fontSize = (Math.random() * 18 + 10) + 'px';
+        b.style.animationDelay = Math.random() * 15 + 's';
+        b.style.animationDuration = (Math.random() * 15 + 8) + 's';
+        container.appendChild(b);
+      }
+    })();
+  </script>
+</body>
+</html>
